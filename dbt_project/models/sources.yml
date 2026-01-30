@@ -1,0 +1,76 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw weather data ingested from Open-Meteo API
+    # Note: DuckDB uses 'main' as the default schema
+    schema: main
+    
+    tables:
+      - name: raw_weather_api_response
+        description: |
+          Raw weather API responses stored as-is from Open-Meteo.
+          Immutable append-only table with full JSON payload.
+        
+        columns:
+          - name: id
+            description: Auto-incrementing primary key
+            data_tests:
+              - unique
+              - not_null
+          
+          - name: location_name
+            description: Name of the location/city
+            data_tests:
+              - not_null
+          
+          - name: latitude
+            description: Latitude coordinate
+            data_tests:
+              - not_null
+          
+          - name: longitude
+            description: Longitude coordinate
+            data_tests:
+              - not_null
+          
+          - name: extracted_at
+            description: Timestamp when data was extracted from API
+            data_tests:
+              - not_null
+          
+          - name: current_temp
+            description: Current temperature in Celsius
+          
+          - name: current_humidity
+            description: Current relative humidity percentage
+          
+          - name: current_precipitation
+            description: Current precipitation in mm
+          
+          - name: weather_code
+            description: WMO Weather interpretation code
+          
+          - name: wind_speed
+            description: Wind speed in km/h
+          
+          - name: daily_temp_max
+            description: Daily maximum temperature
+          
+          - name: daily_temp_min
+            description: Daily minimum temperature
+          
+          - name: daily_precipitation
+            description: Daily total precipitation
+          
+          - name: api_response_json
+            description: Full JSON response from API
+          
+          - name: created_at
+            description: Record creation timestamp
+
+        loaded_at_field: created_at
+        
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 3, period: day}

@@ -1,0 +1,171 @@
+version: 2
+
+models:
+  - name: weather_daily_summary
+    description: |
+      **DATA PRODUCT OUTPUT PORT**
+      
+      Daily weather summary providing comprehensive daily metrics by location.
+      This is the primary consumer-facing dataset implementing the published data contract.
+      
+      **Use Cases**:
+      - Marketing: Campaign optimization based on weather
+      - Operations: Logistics and delivery planning
+      - Sales: Demand forecasting for weather-sensitive products
+      
+      **SLA**: Daily updates by 8 AM UTC, 99.5% availability
+      **Retention**: 2 years
+      **Freshness**: < 24 hours
+    
+    meta:
+      owner: "Weather Analytics Team"
+      data_product: true
+      contract_version: "1.0.0"
+    
+    columns:
+      - name: date
+        description: Calendar date of observation
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "location_name = 'London'"
+      
+      - name: location_name
+        description: City or region name
+        data_tests:
+          - not_null
+      
+      - name: location_key
+        description: Unique location identifier
+        data_tests:
+          - not_null
+      
+      - name: avg_temperature_c
+        description: Average daily temperature in Celsius
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: -50
+              max_value: 60
+      
+      - name: min_temperature_c
+        description: Minimum daily temperature
+        data_tests:
+          - not_null
+      
+      - name: max_temperature_c
+        description: Maximum daily temperature
+        data_tests:
+          - not_null
+      
+      - name: precipitation_mm
+        description: Total daily precipitation in millimeters
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 500
+              inclusive: true
+      
+      - name: weather_condition
+        description: Categorical weather state
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Clear', 'Cloudy', 'Foggy', 'Drizzle', 'Rain', 'Snow', 
+                       'Rain Showers', 'Snow Showers', 'Thunderstorm', 
+                       'Thunderstorm with Hail', 'Other']
+      
+      - name: is_extreme_weather
+        description: Boolean flag for extreme weather conditions
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+      
+      - name: last_updated_at
+        description: Timestamp of last update
+        data_tests:
+          - not_null
+
+  - name: weather_weekly_trends
+    description: |
+      **DATA PRODUCT OUTPUT PORT**
+      
+      Weekly aggregated weather patterns for trend analysis and reporting.
+      Useful for identifying patterns and planning multi-day operations.
+    
+    meta:
+      owner: "Weather Analytics Team"
+      data_product: true
+    
+    columns:
+      - name: location_name
+        description: City or region name
+        data_tests:
+          - not_null
+      
+      - name: week_start
+        description: Monday of the ISO week
+        data_tests:
+          - not_null
+      
+      - name: days_in_week
+        description: Number of days with data (1-7)
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 7
+      
+      - name: extreme_weather_days
+        description: Count of extreme weather days
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 7
+      
+      - name: weekly_avg_temperature_c
+        description: Average temperature for the week
+      
+      - name: weekly_total_precipitation_mm
+        description: Total weekly precipitation
+
+  - name: temperature_extremes
+    description: |
+      **DATA PRODUCT OUTPUT PORT**
+      
+      Historical extreme weather events for alerting, analysis, and reporting.
+      Includes severity scoring and deviation from historical averages.
+    
+    meta:
+      owner: "Weather Analytics Team"
+      data_product: true
+    
+    columns:
+      - name: date
+        description: Date of extreme event
+        data_tests:
+          - not_null
+      
+      - name: location_name
+        description: Location of event
+        data_tests:
+          - not_null
+      
+      - name: extreme_type
+        description: Type of extreme weather
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['HEAT', 'COLD', 'HEAVY_RAIN', 'HIGH_WIND']
+      
+      - name: severity_score
+        description: Severity rating 0-10
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 10

@@ -1,0 +1,45 @@
+# dbt profiles configuration
+# Copy this to ~/.dbt/profiles.yml and update with your settings
+
+weather_analytics:
+  target: dev
+  outputs:
+    # DuckDB - Embedded database, no server needed! (Recommended for local dev)
+    dev:
+      type: duckdb
+      path: '../data/weather_analytics.duckdb'
+      # Note: path is relative to dbt_project directory
+      # No username, password, or host needed!
+      threads: 4
+    
+    # PostgreSQL - If you prefer traditional database
+    # dev_postgres:
+    #   type: postgres
+    #   host: localhost
+    #   port: 5432
+    #   user: your_username
+    #   password: your_password
+    #   dbname: weather_analytics
+    #   schema: dbt_dev
+    #   threads: 4
+    
+    # Production (use environment variables)
+    prod:
+      type: duckdb
+      path: '/data/weather_analytics_prod.duckdb'
+      threads: 8
+
+# For Snowflake:
+# weather_analytics:
+#   target: dev
+#   outputs:
+#     dev:
+#       type: snowflake
+#       account: your_account
+#       user: your_username
+#       password: your_password
+#       role: TRANSFORMER
+#       database: ANALYTICS
+#       warehouse: TRANSFORMING
+#       schema: DEV
+#       threads: 4

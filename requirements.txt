@@ -1,0 +1,16 @@
+# Root requirements file - installs all dependencies for the entire project
+# Alternatively, install each component separately:
+#   - ingestion/requirements.txt (for data extraction)
+#   - dbt_project/requirements.txt (for dbt transformations)
+
+# Ingestion dependencies
+requests>=2.31.0
+pyyaml>=6.0.1
+pandas>=2.2.0
+sqlalchemy>=2.0.23
+duckdb==0.10.0
+duckdb-engine>=0.11.0
+
+# dbt dependencies
+dbt-core>=1.7.0
+dbt-duckdb>=1.7.0

@@ -1,0 +1,3 @@
+# Data directory
+# DuckDB database file will be created here
+# .duckdb files are git-ignored

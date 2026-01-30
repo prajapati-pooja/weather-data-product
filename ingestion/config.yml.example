@@ -1,0 +1,57 @@
+# Configuration for Weather Data Ingestion
+# Copy this file to config.yml and update with your settings
+
+# Database connection - DuckDB (embedded, no server needed!)
+database:
+  type: duckdb
+  path: ../data/weather_analytics.duckdb
+  # DuckDB creates the file automatically - no setup required!
+
+# Alternative: PostgreSQL
+# database:
+#   type: postgresql
+#   host: localhost
+#   port: 5432
+#   database: weather_analytics
+#   schema: raw
+#   username: your_username
+#   password: your_password
+
+# Open-Meteo API configuration
+api:
+  base_url: "https://api.open-meteo.com/v1/forecast"
+  timeout: 30
+  retry_attempts: 3
+  retry_delay: 5
+
+# Locations to monitor
+locations:
+  - name: London
+    latitude: 51.5074
+    longitude: -0.1278
+    timezone: Europe/London
+  
+  - name: New York
+    latitude: 40.7128
+    longitude: -74.0060
+    timezone: America/New_York
+  
+  - name: Tokyo
+    latitude: 35.6762
+    longitude: 139.6503
+    timezone: Asia/Tokyo
+  
+  - name: Sydney
+    latitude: -33.8688
+    longitude: 151.2093
+    timezone: Australia/Sydney
+  
+  - name: Sao Paulo
+    latitude: -23.5505
+    longitude: -46.6333
+    timezone: America/Sao_Paulo
+
+# Logging
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

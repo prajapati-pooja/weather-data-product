@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_weather
+    description: |
+      Cleaned and typed weather data from raw API responses.
+      Deduplicated by location and date, keeping the latest record.
+    
+    columns:
+      - name: raw_record_id
+        description: Reference to raw table record
+        data_tests:
+          - not_null
+      
+      - name: location_name
+        description: City or region name
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['London', 'New York', 'Tokyo', 'Sydney', 'Sao Paulo']
+      
+      - name: latitude
+        description: Latitude coordinate
+        data_tests:
+          - not_null
+      
+      - name: longitude
+        description: Longitude coordinate
+        data_tests:
+          - not_null
+      
+      - name: recorded_at
+        description: Timestamp of the weather observation
+        data_tests:
+          - not_null
+      
+      - name: recorded_date
+        description: Date of the weather observation
+        data_tests:
+          - not_null
+      
+      - name: temperature_c
+        description: Temperature in Celsius
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: -50
+              max_value: 60
+      
+      - name: precipitation_mm
+        description: Precipitation in millimeters
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 500
+              inclusive: true
+      
+      - name: wind_speed_kmh
+        description: Wind speed in km/h
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 200
+              inclusive: true

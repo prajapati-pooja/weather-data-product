@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: dim_location
+    description: |
+      Location dimension with geographic attributes.
+      SCD Type 2 for tracking changes over time.
+    
+    columns:
+      - name: location_key
+        description: Surrogate key for location
+        data_tests:
+          - unique
+          - not_null
+      
+      - name: location_name
+        description: Name of the location
+        data_tests:
+          - not_null
+      
+      - name: region
+        description: Geographic region
+      
+      - name: climate_zone
+        description: Climate classification
+      
+      - name: hemisphere
+        description: Northern or Southern hemisphere
+
+  - name: fct_weather_daily
+    description: |
+      Daily weather observations fact table.
+      Incremental model updated daily with new weather data.
+    
+    columns:
+      - name: weather_daily_key
+        description: Surrogate key for daily weather observation
+        data_tests:
+          - unique
+          - not_null
+      
+      - name: location_key
+        description: Foreign key to dim_location
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+      
+      - name: recorded_date
+        description: Date of observation
+        data_tests:
+          - not_null
+      
+      - name: avg_temperature_c
+        description: Average temperature
+        data_tests:
+          - not_null
+      
+      - name: is_extreme_weather
+        description: Flag for extreme weather events
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]

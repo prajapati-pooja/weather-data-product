@@ -1,0 +1,138 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+.hypothesis/
+
+# dbt
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+dbt_project/dbt_modules/
+dbt_project/.user.yml
+dbt_project/package-lock.yml
+
+# Airflow
+logs/
+plugins/
+config/
+airflow.db
+airflow.cfg
+webserver_config.py
+standalone_admin_password.txt
+airflow-webserver.pid
+*.pid
+*.err
+*.out
+.airflowignore
+scheduler_heartbeat.db
+unittests.cfg
+airflow.db-shm
+airflow.db-wal
+
+# Docker volumes and data
+postgres-db-volume/
+
+# Configuration with credentials
+ingestion/config.yml
+dbt_project/profiles.yml
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+credentials.json
+secrets/
+.secrets/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+.project
+.classpath
+.settings/
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb.wal
+data/*.duckdb
+data/*.duckdb.wal
+data/*.db
+*.db-shm
+*.db-wal
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+.jupyter/
+
+# OS specific
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+*.temp
+*~
+.Spotlight-V100
+.Trashes
+
+# Documentation build
+site/
+docs/_build/
+docs/.doctrees/
+
+# Temporary files
+tmp/
+temp/
+*.swp
+*.swo
+.backup/
+
+# Test artifacts
+.tox/
+.nox/
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.cover
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/

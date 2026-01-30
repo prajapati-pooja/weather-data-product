@@ -1,0 +1,351 @@
+# Data Contract Specification
+# Following: https://datacontract.com/ and Data Mesh Architecture principles
+
+dataContractSpecification: 1.0.0
+id: weather-insights-daily-v1
+version: 1.0.0
+status: active
+
+info:
+  title: Weather Insights Daily Data Product
+  version: 1.0.0
+  description: |
+    Daily weather analytics data product providing cleaned, enriched weather data
+    for operational and analytical use cases across the organization.
+  owner: Weather Analytics Team
+  contact:
+    name: Sarah Chen
+    email: sarah.chen@company.com
+    slack: "#weather-analytics"
+
+servers:
+  production:
+    type: postgres
+    host: analytics-db.company.internal
+    port: 5432
+    database: analytics_warehouse
+    schema: marts
+    description: Production data warehouse
+
+terms:
+  usage: |
+    This data product is available for internal use by all company teams.
+    Data should not be redistributed externally without approval.
+  limitations: |
+    - Historical data retained for 2 years
+    - No real-time/streaming access (batch updates only)
+    - Limited to configured locations (currently 5 cities)
+  billing: Free for internal use
+  noticePeriod: P30D
+
+servicelevels:
+  availability:
+    description: Guaranteed uptime for query access
+    percentage: 99.5%
+  retention:
+    period: P2Y
+    unlimited: false
+  freshness:
+    description: Data freshness guarantee
+    cron: "0 8 * * *"  # Daily at 8 AM UTC
+    timezoneUTC: UTC
+  frequency:
+    description: Update frequency
+    cron: "0 6 * * *"  # Daily at 6 AM UTC
+    timezoneUTC: UTC
+  support:
+    description: Support availability
+    responseTime: PT2H  # 2 hours during business hours
+    escalationPath: weather-oncall@company.com
+
+quality:
+  type: SodaCL
+  specification: |
+    checks for weather_daily_summary:
+      - row_count > 0
+      - missing_count(date) = 0
+      - missing_count(location_name) = 0
+      - missing_count(avg_temperature_c) = 0
+      - duplicate_count(date, location_name) = 0
+      - min(avg_temperature_c) >= -50
+      - max(avg_temperature_c) <= 60
+      - min(precipitation_mm) >= 0
+      - max(precipitation_mm) <= 500
+      - freshness(last_updated_at) < 1d
+
+models:
+  weather_daily_summary:
+    type: table
+    description: |
+      Daily weather metrics aggregated by location. Primary output port
+      providing comprehensive daily weather summary for analytical use.
+    
+    fields:
+      date:
+        type: date
+        required: true
+        unique: false
+        description: Calendar date of the weather observation
+        classification: public
+        tags:
+          - dimension
+          - time
+      
+      location_name:
+        type: varchar
+        required: true
+        unique: false
+        description: Name of the city or region
+        classification: public
+        example: "London"
+        tags:
+          - dimension
+          - geography
+      
+      location_key:
+        type: varchar
+        required: true
+        unique: false
+        description: Unique surrogate key for the location
+        classification: public
+        tags:
+          - dimension
+      
+      avg_temperature_c:
+        type: decimal
+        required: true
+        unique: false
+        description: Average daily temperature in Celsius
+        classification: public
+        precision: 5
+        scale: 2
+        minimum: -50
+        maximum: 60
+        example: "22.5"
+        tags:
+          - metric
+          - temperature
+      
+      min_temperature_c:
+        type: decimal
+        required: true
+        unique: false
+        description: Minimum daily temperature in Celsius
+        classification: public
+        precision: 5
+        scale: 2
+        minimum: -50
+        maximum: 60
+        tags:
+          - metric
+      
+      max_temperature_c:
+        type: decimal
+        required: true
+        unique: false
+        description: Maximum daily temperature in Celsius
+        classification: public
+        precision: 5
+        scale: 2
+        minimum: -50
+        maximum: 60
+        tags:
+          - metric
+      
+      precipitation_mm:
+        type: decimal
+        required: true
+        unique: false
+        description: Total daily precipitation in millimeters
+        classification: public
+        precision: 6
+        scale: 2
+        minimum: 0
+        maximum: 500
+        tags:
+          - metric
+      
+      avg_wind_speed_kmh:
+        type: decimal
+        required: true
+        unique: false
+        description: Average wind speed in kilometers per hour
+        classification: public
+        precision: 5
+        scale: 2
+        minimum: 0
+        tags:
+          - metric
+      
+      weather_condition:
+        type: varchar
+        required: true
+        unique: false
+        description: Categorical weather condition
+        classification: public
+        enum:
+          - Clear
+          - Cloudy
+          - Rain
+          - Snow
+          - Other
+        tags:
+          - dimension
+      
+      is_extreme_weather:
+        type: boolean
+        required: true
+        unique: false
+        description: |
+          Flag indicating extreme weather conditions.
+          Extreme is defined as: temp < 0°C, temp > 35°C, or precipitation > 50mm
+        classification: public
+        tags:
+          - metric
+          - flag
+      
+      last_updated_at:
+        type: timestamp
+        required: true
+        unique: false
+        description: Timestamp when this record was last updated
+        classification: public
+        tags:
+          - metadata
+    
+    primaryKey:
+      - date
+      - location_name
+
+  weather_weekly_trends:
+    type: table
+    description: |
+      Weekly aggregated weather patterns for trend analysis.
+    
+    fields:
+      location_name:
+        type: varchar
+        required: true
+        description: Name of the city or region
+        classification: public
+      
+      week_start:
+        type: date
+        required: true
+        description: Monday of the week (ISO week start)
+        classification: public
+      
+      days_in_week:
+        type: integer
+        required: true
+        description: Number of days with data in the week
+        classification: public
+        minimum: 1
+        maximum: 7
+      
+      weekly_avg_temperature_c:
+        type: decimal
+        required: true
+        description: Average temperature for the week
+        classification: public
+        precision: 5
+        scale: 2
+      
+      weekly_total_precipitation_mm:
+        type: decimal
+        required: true
+        description: Total precipitation for the week
+        classification: public
+        precision: 6
+        scale: 2
+      
+      extreme_weather_days:
+        type: integer
+        required: true
+        description: Count of days with extreme weather in the week
+        classification: public
+        minimum: 0
+        maximum: 7
+    
+    primaryKey:
+      - location_name
+      - week_start
+
+  temperature_extremes:
+    type: table
+    description: |
+      Historical record of temperature extreme events for alerting and analysis.
+    
+    fields:
+      date:
+        type: date
+        required: true
+        description: Date of extreme weather event
+        classification: public
+      
+      location_name:
+        type: varchar
+        required: true
+        description: Location of the extreme event
+        classification: public
+      
+      extreme_type:
+        type: varchar
+        required: true
+        description: Type of extreme weather
+        classification: public
+        enum:
+          - HEAT
+          - COLD
+          - HEAVY_RAIN
+          - HIGH_WIND
+      
+      temperature_c:
+        type: decimal
+        required: false
+        description: Temperature if this is a temperature extreme
+        classification: public
+        precision: 5
+        scale: 2
+      
+      precipitation_mm:
+        type: decimal
+        required: false
+        description: Precipitation if this is a rain extreme
+        classification: public
+        precision: 6
+        scale: 2
+      
+      deviation_from_avg:
+        type: decimal
+        required: false
+        description: How many standard deviations from historical average
+        classification: public
+        precision: 4
+        scale: 2
+
+examples:
+  - type: csv
+    model: weather_daily_summary
+    data: |
+      date,location_name,location_key,avg_temperature_c,min_temperature_c,max_temperature_c,precipitation_mm,avg_wind_speed_kmh,weather_condition,is_extreme_weather,last_updated_at
+      2026-01-30,London,LOC_001,12.5,8.2,15.8,2.3,15.5,Cloudy,false,2026-01-30 08:00:00
+      2026-01-30,New York,LOC_002,-2.1,-5.0,1.2,0.0,22.3,Clear,true,2026-01-30 08:00:00
+      2026-01-30,Tokyo,LOC_003,8.5,5.2,12.1,5.5,12.0,Rain,false,2026-01-30 08:00:00
+
+tags:
+  - weather
+  - analytics
+  - daily
+  - source-aligned
+
+links:
+  documentation: https://docs.company.internal/data-products/weather-insights-daily
+  dataProductCanvas: ./data-product-canvas.md
+  sourceRepository: https://github.com/company/weather-data-product
+  dashboards:
+    - https://looker.company.internal/dashboards/weather-overview
+  
+schema:
+  type: dbt
+  specification: https://github.com/company/weather-data-product/tree/main/dbt_project/models/marts
