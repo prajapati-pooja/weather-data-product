@@ -134,15 +134,18 @@ The data product exposes these output ports (tables):
 Automate your pipeline with Apache Airflow:
 
 ```bash
-# 1. Start Airflow (Docker Compose)
+# 1. Build custom Docker image (first time only)
+docker compose build
+
+# 2. Start Airflow (Docker Compose)
 docker compose up -d
 
-# 2. Access Airflow UI
+# 3. Access Airflow UI
 open http://localhost:8080
 # Username: airflow
 # Password: airflow
 
-# 3. Enable the DAG "weather_data_product"
+# 4. Enable the DAG "weather_data_product"
 # Automatically runs daily at 6 AM UTC
 ```
 
@@ -171,7 +174,11 @@ See `data-contract.yml` for the complete data contract specification including:
 
 ## 📚 Documentation
 
+- **[🚀 START HERE: Deployment Steps](./AIRFLOW_DEPLOYMENT_STEPS.md)** - Complete step-by-step guide
+- **[Airflow Quick Start](./AIRFLOW_QUICKSTART.md)** - ⚡ 5-minute setup guide
+- **[Docker Build Guide](./DOCKER_BUILD_GUIDE.md)** - 🐳 Custom image with pre-installed dependencies
 - **[Airflow Setup Guide](./AIRFLOW_SETUP.md)** - Production orchestration with Apache Airflow
+- **[Airflow Troubleshooting](./AIRFLOW_TROUBLESHOOTING.md)** - 🔧 Common issues and solutions
 - **[Data Product Canvas](./data-product-canvas.md)** - Complete design using 8-block canvas  
 - **[Data Contract](./data-contract.yml)** - Formal output specification
 - **[DuckDB Setup Guide](./DUCKDB_SETUP.md)** - Detailed DuckDB setup

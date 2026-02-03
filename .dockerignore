@@ -1,0 +1,74 @@
+# Ignore unnecessary files when building Docker image
+# This speeds up the build process and reduces image size
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# dbt artifacts
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+dbt_project/.user.yml
+dbt_project/package-lock.yml
+
+# Airflow runtime
+logs/
+plugins/
+config/
+airflow.db*
+webserver_config.py
+*.pid
+*.err
+*.out
+
+# Database files
+*.db
+*.sqlite
+*.duckdb
+*.duckdb.wal
+data/*.duckdb
+data/*.duckdb.wal
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+*.md
+docs/
+
+# Configuration
+.env
+.env.local
+ingestion/config.yml
+dbt_project/profiles.yml
+
+# Logs
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb

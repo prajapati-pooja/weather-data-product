@@ -44,9 +44,9 @@ with DAG(
         task_id='extract_weather_data',
         bash_command="""
         cd /opt/airflow/ingestion && \
-        python3 -m pip install -q -r requirements.txt && \
         python3 extract_weather.py
         """,
+        doc_md="Extract weather data (dependencies pre-installed)",
     )
 
     with TaskGroup(group_id='dbt_full_refresh') as dbt_refresh:
@@ -55,7 +55,6 @@ with DAG(
             task_id='install_dbt_deps',
             bash_command="""
             cd /opt/airflow/dbt_project && \
-            python3 -m pip install -q -r requirements.txt && \
             dbt deps --profiles-dir /opt/airflow/dbt_project
             """,
         )

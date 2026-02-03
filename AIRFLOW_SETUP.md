@@ -35,7 +35,7 @@ Complete guide to set up and run Apache Airflow locally to orchestrate your weat
 
 ## 🚀 Quick Start
 
-### 1. Initialize Airflow
+### 1. Build Custom Docker Image
 
 ```bash
 cd /Users/pprajapati/my-projects/data-product
@@ -44,13 +44,26 @@ cd /Users/pprajapati/my-projects/data-product
 echo "AIRFLOW_UID=$(id -u)" >> .env
 
 # Create necessary directories
-mkdir -p ./dags ./logs ./plugins ./config ./data
+mkdir -p ./logs ./plugins ./config ./data
 
+# Build custom Airflow image with pre-installed dependencies (~2-3 minutes)
+docker compose build
+```
+
+**Why build a custom image?** 
+- Pre-installs dbt, Python packages, and all dependencies
+- Tasks run 7-10x faster (no installation on every run)
+- Production best practice
+- See [DOCKER_BUILD_GUIDE.md](./DOCKER_BUILD_GUIDE.md) for details
+
+### 2. Initialize Airflow
+
+```bash
 # Initialize the database and create admin user
 docker compose up airflow-init
 ```
 
-### 2. Start Airflow
+### 3. Start Airflow
 
 ```bash
 # Start all services (webserver, scheduler, postgres)
@@ -68,7 +81,7 @@ data-product-airflow-webserver-1  running
 data-product-postgres-1           running
 ```
 
-### 3. Access Airflow UI
+### 4. Access Airflow UI
 
 Open your browser and navigate to:
 ```
@@ -79,7 +92,7 @@ http://localhost:8080
 - Username: `airflow`
 - Password: `airflow`
 
-### 4. Enable and Run the DAG
+### 5. Enable and Run the DAG
 
 1. In the Airflow UI, find `weather_data_product`
 2. Toggle the DAG to "ON" (unpause)

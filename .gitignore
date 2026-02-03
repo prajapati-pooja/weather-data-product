@@ -60,6 +60,13 @@ credentials.json
 secrets/
 .secrets/
 
+# Keep .env example files
+!.env.example
+!**/.env.example
+
+# Scripts (keep in repo for user convenience)
+# None currently excluded
+
 # IDEs
 .vscode/
 .idea/

@@ -2,7 +2,11 @@ version: '3.8'
 
 x-airflow-common:
   &airflow-common
-  image: apache/airflow:2.8.1-python3.11
+  # Use custom image with pre-installed dependencies
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: weather-data-product-airflow:latest
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -38,9 +42,10 @@ services:
       - postgres-db-volume:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "airflow"]
-      interval: 10s
-      retries: 5
-      start_period: 5s
+      interval: 5s
+      retries: 10
+      start_period: 10s
+      timeout: 5s
     restart: always
     ports:
       - "5432:5432"

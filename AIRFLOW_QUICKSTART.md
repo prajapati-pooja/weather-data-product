@@ -2,21 +2,40 @@
 
 5-minute guide to get your data product pipeline running with Airflow.
 
-## 🚀 Start Airflow (1 minute)
+## 🚀 Start Airflow (3-4 minutes)
+
+⚠️ **IMPORTANT**: Follow these steps in order!
 
 ```bash
 cd /Users/pprajapati/my-projects/data-product
 
-# Create required directories  
+# Step 1: Create required directories
 mkdir -p ./logs ./plugins ./config ./data
 
-# Initialize Airflow
-echo "AIRFLOW_UID=$(id -u)" >> .env
+# Step 2: Set environment variable
+echo "AIRFLOW_UID=$(id -u)" > .env
+
+# Step 3: Build custom Docker image (first time only, ~2-3 minutes)
+# This MUST be done BEFORE airflow-init!
+docker compose build
+
+# Verify image was built
+docker images | grep weather-data-product
+
+# Step 4: Start PostgreSQL first
+docker compose up -d postgres
+
+# Wait for PostgreSQL to be healthy (30-45 seconds)
+docker compose ps postgres
+
+# Step 5: Initialize Airflow database
 docker compose up airflow-init
 
-# Start all services
+# Step 6: Start all services
 docker compose up -d
 ```
+
+**If you get "Maximum retries" error**: You skipped Step 3 (build). Run `docker compose build` first!
 
 ## ✅ Verify Services (30 seconds)
 
